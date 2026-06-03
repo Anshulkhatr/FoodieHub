@@ -6,8 +6,8 @@ import Spinner from '../components/Spinner';
 import { Sparkles, Gift, TrendingUp, Award, ChevronRight, CheckCircle, AlertCircle, Ticket, Copy } from 'lucide-react';
 
 const COUPONS = [
-  { title: '25% Off Total',     cost: 1000, emoji: '🍰', color: 'bg-pink-500',   desc: 'Flat 25% discount on your total cart value.' },
-  { title: '15% Off Total',     cost: 2500, emoji: '🏷️', color: 'bg-blue-500',   desc: 'Flat 15% discount on your total cart value.' },
+  { title: '15% Off Total',     cost: 1000, emoji: '🍰', color: 'bg-pink-500',   desc: 'Flat 15% discount on your total cart value.' },
+  { title: '25% Off Total',     cost: 2500, emoji: '🏷️', color: 'bg-blue-500',   desc: 'Flat 25% discount on your total cart value.' },
   { title: '50% Off Total',     cost: 5000, emoji: '🍱', color: 'bg-orange-500', desc: 'Flat 50% discount on your total cart value.' },
 ];
 

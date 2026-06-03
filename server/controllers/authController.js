@@ -11,8 +11,8 @@ const generateVoucherCode = () => {
 };
 
 const COUPON_META = {
-  '25% Off Total':    { type: 'percentage',  value: 25, category: null },
   '15% Off Total':    { type: 'percentage',  value: 15, category: null },
+  '25% Off Total':    { type: 'percentage',  value: 25, category: null },
   '50% Off Total':    { type: 'percentage',  value: 50, category: null },
 };
 
