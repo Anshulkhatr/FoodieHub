@@ -1,17 +1,55 @@
-import React from 'react';
-import { useDispatch } from 'react-redux';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useNavigate } from 'react-router-dom';
 import { addItem } from '../cart/cartSlice';
+import { setFavorites } from '../auth/authSlice';
+import axiosInstance from '../../utils/axiosInstance';
 import Button from '../../components/Button';
-import { Plus, ExternalLink } from 'lucide-react';
+import { Plus, ExternalLink, Heart, Star } from 'lucide-react';
 
 const MenuItemCard = ({ item }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user } = useSelector((state) => state.auth);
+  const [favLoading, setFavLoading] = useState(false);
+
+  const isFavorite = user?.favorites?.some(
+    (f) => (typeof f === 'string' ? f : f._id) === item._id
+  );
 
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    dispatch(addItem({ menuItem: item._id, name: item.name, price: item.price, quantity: 1, image: item.image }));
+    dispatch(addItem({
+      menuItem: item._id,
+      name: item.name,
+      price: item.price,
+      category: item.category,
+      quantity: 1,
+      image: item.image,
+      portion: 'Regular',
+      spiceLevel: 'Medium',
+      addOns: [],
+    }));
+  };
+
+  const handleToggleFavorite = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    if (favLoading) return;
+    setFavLoading(true);
+    try {
+      const { data } = await axiosInstance.post(`/auth/favorites/${item._id}`);
+      dispatch(setFavorites(data.favorites));
+    } catch (err) {
+      console.error('Failed to toggle favorite:', err);
+    } finally {
+      setFavLoading(false);
+    }
   };
 
   return (
@@ -57,6 +95,20 @@ const MenuItemCard = ({ item }) => {
             <div className={`w-1.5 h-1.5 rounded-full ${item.isVeg ? 'bg-green-500' : 'bg-red-500'}`} />
             <span className="text-[8px] font-black uppercase tracking-widest">{item.isVeg ? 'Veg' : 'Non-Veg'}</span>
           </div>
+
+          {/* Favorite button */}
+          <button
+            onClick={handleToggleFavorite}
+            disabled={favLoading}
+            title={isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border shadow-sm transition-all active:scale-90 ${
+              isFavorite
+                ? 'bg-red-500 border-red-500 text-white'
+                : 'bg-white/80 border-white/50 text-text-muted hover:text-red-500 hover:bg-white'
+            }`}
+          >
+            <Heart size={14} className={isFavorite ? 'fill-white' : ''} />
+          </button>
         </div>
 
         <div className="absolute top-3 right-3 flex flex-col items-end gap-1 z-10">
@@ -76,10 +128,16 @@ const MenuItemCard = ({ item }) => {
 
       {/* Info */}
       <div className="p-4 flex flex-col flex-grow">
-        <div className="flex justify-between items-start mb-2">
+        <div className="flex justify-between items-start gap-2 mb-1">
           <Link to={`/menu/${item._id}`} className="hover:text-primary transition-colors">
             <h3 className="font-heading font-bold text-lg text-text-primary leading-tight">{item.name}</h3>
           </Link>
+          {item.numReviews > 0 && (
+            <span className="flex items-center gap-1 text-[11px] font-black text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md flex-shrink-0">
+              <Star size={11} className="fill-amber-400 text-amber-400" />
+              {item.rating?.toFixed(1)}
+            </span>
+          )}
         </div>
         <p className="text-text-muted text-sm flex-grow line-clamp-2">{item.desc}</p>
         <div className="mt-4 flex items-center justify-between">
@@ -96,4 +154,3 @@ const MenuItemCard = ({ item }) => {
 };
 
 export default MenuItemCard;
-

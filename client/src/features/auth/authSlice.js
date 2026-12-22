@@ -37,6 +37,16 @@ const authSlice = createSlice({
       localStorage.removeItem('userInfo');
       state.user = null;
     },
+    setFavorites: (state, action) => {
+      if (state.user) {
+        state.user.favorites = action.payload;
+        localStorage.setItem('userInfo', JSON.stringify(state.user));
+      }
+    },
+    updateUser: (state, action) => {
+      state.user = { ...state.user, ...action.payload };
+      localStorage.setItem('userInfo', JSON.stringify(state.user));
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -49,5 +59,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout } = authSlice.actions;
+export const { logout, setFavorites, updateUser } = authSlice.actions;
 export default authSlice.reducer;

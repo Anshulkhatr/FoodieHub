@@ -1,8 +1,23 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+const buildCartKey = (item) => {
+  const portion = item.portion || 'Regular';
+  const spiceLevel = item.spiceLevel || 'Medium';
+  const addOnsKey = (item.addOns || [])
+    .map((a) => a.name)
+    .sort()
+    .join(',');
+  return `${item.menuItem}__${portion}__${spiceLevel}__${addOnsKey}`;
+};
+
+const storedItems = (JSON.parse(localStorage.getItem('cartItems')) || []).map((item) => ({
+  ...item,
+  cartKey: item.cartKey || buildCartKey(item),
+}));
+
 const initialState = {
-  items: JSON.parse(localStorage.getItem('cartItems')) || [],
-  appliedVoucher: null, // { code, title, type, value, category, discount }
+  items: storedItems,
+  appliedVoucher: null, // { code, title, type, value, category, discount, isCoupon? }
 };
 
 const cartSlice = createSlice({
@@ -10,8 +25,16 @@ const cartSlice = createSlice({
   initialState,
   reducers: {
     addItem: (state, action) => {
-      const item = action.payload;
-      const existItem = state.items.find((x) => x.menuItem === item.menuItem);
+      const payload = action.payload;
+      const cartKey = payload.cartKey || buildCartKey(payload);
+      const item = {
+        ...payload,
+        portion: payload.portion || 'Regular',
+        spiceLevel: payload.spiceLevel || 'Medium',
+        addOns: payload.addOns || [],
+        cartKey,
+      };
+      const existItem = state.items.find((x) => (x.cartKey || x.menuItem) === cartKey);
       if (existItem) {
         existItem.quantity += item.quantity;
       } else {
@@ -20,12 +43,13 @@ const cartSlice = createSlice({
       localStorage.setItem('cartItems', JSON.stringify(state.items));
     },
     removeItem: (state, action) => {
-      state.items = state.items.filter((x) => x.menuItem !== action.payload);
+      const key = action.payload;
+      state.items = state.items.filter((x) => x.cartKey !== key && x.menuItem !== key);
       localStorage.setItem('cartItems', JSON.stringify(state.items));
     },
     updateQty: (state, action) => {
       const { id, quantity } = action.payload;
-      const existItem = state.items.find((x) => x.menuItem === id);
+      const existItem = state.items.find((x) => x.cartKey === id || x.menuItem === id);
       if (existItem) {
         existItem.quantity = quantity;
       }

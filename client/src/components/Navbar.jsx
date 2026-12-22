@@ -189,6 +189,9 @@ const Navbar = () => {
                 </Link>
             )}
             {user && (
+                <Link to="/reservations" className={`text-xs font-black uppercase tracking-widest transition-all ${location.pathname === '/reservations' ? 'text-primary' : 'text-text-muted hover:text-text-primary'}`}>Reserve</Link>
+            )}
+            {user && (
                 <Link to="/orders/mine" className={`text-xs font-black uppercase tracking-widest transition-all ${location.pathname === '/orders/mine' ? 'text-primary' : 'text-text-muted hover:text-text-primary'}`}>History</Link>
             )}
             {user?.role === 'admin' && (
@@ -279,6 +282,12 @@ const Navbar = () => {
                         <span className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
                             <Sparkles size={16} /> FoodieRewards
                         </span>
+                        <ChevronDown size={18} className="text-primary opacity-0 group-hover:opacity-100 transition-opacity -rotate-90" />
+                    </Link>
+                )}
+                {user && (
+                    <Link to="/reservations" className="flex items-center justify-between group">
+                        <span className="text-sm font-black uppercase tracking-widest text-text-primary">Reserve a Table</span>
                         <ChevronDown size={18} className="text-primary opacity-0 group-hover:opacity-100 transition-opacity -rotate-90" />
                     </Link>
                 )}

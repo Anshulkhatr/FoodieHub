@@ -7,6 +7,7 @@ const Badge = ({ status }) => {
     Ready: 'bg-green-100 text-green-700 border-green-200',
     'Out for Delivery': 'bg-indigo-100 text-indigo-700 border-indigo-200',
     Delivered: 'bg-text-muted/10 text-text-muted border-border',
+    Cancelled: 'bg-red-100 text-red-600 border-red-200',
   };
 
   const style = statusStyles[status] || statusStyles.Pending;

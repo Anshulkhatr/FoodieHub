@@ -1,7 +1,23 @@
 import React from 'react';
-import { CheckCircle2, Clock, Truck, Utensils, PackageCheck } from 'lucide-react';
+import { CheckCircle2, Clock, Truck, Utensils, PackageCheck, XCircle } from 'lucide-react';
 
 const OrderTracker = ({ status, statusHistory = [] }) => {
+  if (status === 'Cancelled') {
+    const cancelEntry = statusHistory.find((h) => h.status === 'Cancelled');
+    const timestamp = cancelEntry
+      ? new Date(cancelEntry.timestamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+      : null;
+    return (
+      <div className="py-4 px-4 my-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-red-600">
+        <XCircle size={22} />
+        <div>
+          <p className="text-xs font-black uppercase tracking-widest">Order Cancelled</p>
+          {timestamp && <p className="text-[11px] text-red-500/80">Cancelled on {timestamp}</p>}
+        </div>
+      </div>
+    );
+  }
+
   const statuses = [
     { label: 'Placed', value: 'Pending', icon: Clock },
     { label: 'Preparing', value: 'Preparing', icon: Utensils },
@@ -10,17 +26,17 @@ const OrderTracker = ({ status, statusHistory = [] }) => {
     { label: 'Delivered', value: 'Delivered', icon: PackageCheck },
   ];
 
-  const getStatusIndex = (val) => statuses.findIndex(s => s.value === val);
+  const getStatusIndex = (val) => {
+    const idx = statuses.findIndex((s) => s.value === val);
+    return idx === -1 ? 0 : idx;
+  };
   const currentIndex = getStatusIndex(status);
 
   return (
     <div className="py-6">
       <div className="relative flex justify-between items-start">
-        {/* Progress Bar Background */}
         <div className="absolute top-5 left-0 w-full h-0.5 bg-border -z-10"></div>
-        
-        {/* Active Progress Bar */}
-        <div 
+        <div
           className="absolute top-5 left-0 h-0.5 bg-primary transition-all duration-1000 -z-10"
           style={{ width: `${(currentIndex / (statuses.length - 1)) * 100}%` }}
         ></div>
@@ -29,10 +45,10 @@ const OrderTracker = ({ status, statusHistory = [] }) => {
           const Icon = step.icon;
           const isActive = index <= currentIndex;
           const isCurrent = index === currentIndex;
-          
-          // Try to find timestamp in statusHistory
-          const historyEntry = statusHistory.find(h => h.status === step.value);
-          const timestamp = historyEntry ? new Date(historyEntry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+          const historyEntry = statusHistory.find((h) => h.status === step.value);
+          const timestamp = historyEntry
+            ? new Date(historyEntry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : null;
 
           return (
             <div key={step.value} className="flex flex-col items-center gap-2 group">
@@ -48,7 +64,7 @@ const OrderTracker = ({ status, statusHistory = [] }) => {
                   {step.label}
                 </p>
                 {timestamp && (
-                   <p className="text-[9px] text-text-muted font-mono">{timestamp}</p>
+                  <p className="text-[9px] text-text-muted font-mono">{timestamp}</p>
                 )}
               </div>
             </div>

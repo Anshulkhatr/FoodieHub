@@ -24,6 +24,9 @@ app.use('/api/menu', require('./routes/menuRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/admin/revenue', require('./routes/revenueRoutes'));
 app.use('/api/admin/ai', require('./routes/aiRoutes'));
+app.use('/api/reviews', require('./routes/reviewRoutes'));
+app.use('/api/coupons', require('./routes/couponRoutes'));
+app.use('/api/reservations', require('./routes/reservationRoutes'));
 
 // Serve Frontend for Production Deployment
 const buildPath = path.join(__dirname, '../client/dist');

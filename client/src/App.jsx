@@ -22,6 +22,9 @@ import InfiniteSlider from './components/InfiniteSlider';
 import CartPage from './pages/CartPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminUsersPage from './pages/AdminUsersPage';
+import ReservationsPage from './pages/ReservationsPage';
+import AdminReservationsPage from './pages/AdminReservationsPage';
+import AdminCouponsPage from './pages/AdminCouponsPage';
 
 
 const CATEGORY_META = {
@@ -316,6 +319,9 @@ function App() {
             <Route path="/admin/menu/add" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute adminOnly><AdminEditMenuItemPage /></ProtectedRoute></div>} />
             <Route path="/admin/menu/edit/:id" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute adminOnly><AdminEditMenuItemPage /></ProtectedRoute></div>} />
             <Route path="/admin/users" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute adminOnly><AdminUsersPage /></ProtectedRoute></div>} />
+            <Route path="/admin/reservations" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute adminOnly><AdminReservationsPage /></ProtectedRoute></div>} />
+            <Route path="/admin/coupons" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute adminOnly><AdminCouponsPage /></ProtectedRoute></div>} />
+            <Route path="/reservations" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute><ReservationsPage /></ProtectedRoute></div>} />
             <Route path="/profile" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><ProtectedRoute><ProfilePage /></ProtectedRoute></div>} />
 
             <Route path="*" element={<div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8"><NotFoundPage /></div>} />

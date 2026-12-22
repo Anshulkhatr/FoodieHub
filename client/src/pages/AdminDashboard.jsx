@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, Utensils, TrendingUp, ChevronRight, Activity, Users } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Utensils, TrendingUp, ChevronRight, Activity, Users, CalendarCheck, Ticket } from 'lucide-react';
 
 import axiosInstance from '../utils/axiosInstance';
 import Spinner from '../components/Spinner';
@@ -165,6 +165,38 @@ const AdminDashboard = () => {
           <h3 className="text-xl font-bold font-heading text-text-primary group-hover:text-success transition-colors">Financial Reports</h3>
           <p className="text-text-muted mt-2 text-xs leading-relaxed">
             Detailed breakdown of earnings, top-selling items, and seasonal growth trends across the platform.
+          </p>
+        </Link>
+
+        <Link 
+          to="/admin/reservations" 
+          className="group relative block p-6 bg-surface border border-border rounded-3xl shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 overflow-hidden"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 bg-amber-500/10 rounded-2xl text-amber-500 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
+              <CalendarCheck size={24} />
+            </div>
+            <ChevronRight size={18} className="text-text-muted group-hover:translate-x-1 group-hover:text-amber-500 transition-all" />
+          </div>
+          <h3 className="text-xl font-bold font-heading text-text-primary group-hover:text-amber-500 transition-colors">Table Reservations</h3>
+          <p className="text-text-muted mt-2 text-xs leading-relaxed">
+            Confirm, seat, or cancel dine-in table bookings submitted by customers.
+          </p>
+        </Link>
+
+        <Link 
+          to="/admin/coupons" 
+          className="group relative block p-6 bg-surface border border-border rounded-3xl shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 overflow-hidden"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 bg-primary/10 rounded-2xl text-primary group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
+              <Ticket size={24} />
+            </div>
+            <ChevronRight size={18} className="text-text-muted group-hover:translate-x-1 group-hover:text-primary transition-all" />
+          </div>
+          <h3 className="text-xl font-bold font-heading text-text-primary group-hover:text-primary transition-colors">Promo Coupons</h3>
+          <p className="text-text-muted mt-2 text-xs leading-relaxed">
+            Create percentage or flat discount codes with minimum order values and expiry dates.
           </p>
         </Link>
       </div>

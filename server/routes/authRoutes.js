@@ -1,6 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, getUserProfile, redeemPoints, applyVoucher, markVoucherUsed, getAllUsers, deleteUser, updateUserProfile } = require('../controllers/authController');
+const {
+  registerUser,
+  loginUser,
+  getUserProfile,
+  redeemPoints,
+  applyVoucher,
+  markVoucherUsed,
+  getAllUsers,
+  deleteUser,
+  updateUserProfile,
+  toggleFavorite,
+  getFavorites,
+  addAddress,
+  deleteAddress,
+  setDefaultAddress,
+} = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 const { admin } = require('../middleware/adminMiddleware');
 
@@ -12,6 +27,15 @@ router.put('/profile', protect, updateUserProfile);
 router.post('/redeem', protect, redeemPoints);
 router.post('/apply-voucher', protect, applyVoucher);
 router.post('/mark-voucher-used', protect, markVoucherUsed);
+
+// Favorites
+router.get('/favorites', protect, getFavorites);
+router.post('/favorites/:menuItemId', protect, toggleFavorite);
+
+// Saved Addresses
+router.post('/addresses', protect, addAddress);
+router.delete('/addresses/:addressId', protect, deleteAddress);
+router.put('/addresses/:addressId/default', protect, setDefaultAddress);
 
 // Admin Routes
 router.get('/users', protect, admin, getAllUsers);

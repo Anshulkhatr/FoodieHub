@@ -7,6 +7,16 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   loyaltyPoints: { type: Number, default: 0 },
+  favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem' }],
+  addresses: [{
+    label: { type: String, default: 'Home' },
+    street: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, default: '' },
+    zip: { type: String, default: '' },
+    phone: { type: String, default: '' },
+    isDefault: { type: Boolean, default: false },
+  }],
   vouchers: [{
     code:    { type: String },
     title:   { type: String },

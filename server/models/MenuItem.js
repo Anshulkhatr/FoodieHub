@@ -12,6 +12,18 @@ const menuItemSchema = new mongoose.Schema({
   isVeg: { type: Boolean, default: true },
   tags: [{ type: String }],
   popularityScore: { type: Number, default: 0 },
+  rating: { type: Number, default: 0 },
+  numReviews: { type: Number, default: 0 },
+  customizations: {
+    portions: [{
+      name: { type: String, required: true },
+      priceDelta: { type: Number, default: 0 },
+    }],
+    addOns: [{
+      name: { type: String, required: true },
+      price: { type: Number, required: true },
+    }],
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model('MenuItem', menuItemSchema);

@@ -27,6 +27,8 @@ const registerUser = async (req, res) => {
       res.status(201).json({
         _id: user._id, name: user.name, email: user.email, role: user.role,
         loyaltyPoints: user.loyaltyPoints,
+        favorites: user.favorites || [],
+        addresses: user.addresses || [],
         token: generateToken(user._id)
       });
     } else {
@@ -45,6 +47,8 @@ const loginUser = async (req, res) => {
       res.json({
         _id: user._id, name: user.name, email: user.email, role: user.role,
         loyaltyPoints: user.loyaltyPoints,
+        favorites: user.favorites || [],
+        addresses: user.addresses || [],
         token: generateToken(user._id)
       });
     } else {
@@ -57,7 +61,7 @@ const loginUser = async (req, res) => {
 
 const getUserProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).populate('favorites');
     if (user) {
       // Filter out expired vouchers and mark used ones
       const now = new Date();
@@ -74,6 +78,9 @@ const getUserProfile = async (req, res) => {
         role: user.role,
         loyaltyPoints: user.loyaltyPoints,
         vouchers: validVouchers,
+        favorites: user.favorites || [],
+        addresses: user.addresses || [],
+        createdAt: user.createdAt,
       });
     } else {
       res.status(404).json({ message: 'User not found' });
@@ -214,5 +221,113 @@ const updateUserProfile = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser, getUserProfile, redeemPoints, applyVoucher, markVoucherUsed, getAllUsers, deleteUser, updateUserProfile };
+const toggleFavorite = async (req, res) => {
+  const { menuItemId } = req.params;
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const idx = user.favorites.findIndex(id => id.toString() === menuItemId);
+    let isFavorite = false;
+    if (idx >= 0) {
+      user.favorites.splice(idx, 1);
+      isFavorite = false;
+    } else {
+      user.favorites.push(menuItemId);
+      isFavorite = true;
+    }
+    await user.save();
+    res.json({ isFavorite, favorites: user.favorites });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const getFavorites = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate('favorites');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.json(user.favorites || []);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const addAddress = async (req, res) => {
+  const { label, street, city, state, zip, phone, isDefault } = req.body;
+  if (!street || !city) {
+    return res.status(400).json({ message: 'Street and city are required' });
+  }
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (isDefault || user.addresses.length === 0) {
+      user.addresses.forEach(a => { a.isDefault = false; });
+    }
+
+    user.addresses.push({
+      label: label || 'Home',
+      street: street.trim(),
+      city: city.trim(),
+      state: state || '',
+      zip: zip || '',
+      phone: phone || '',
+      isDefault: Boolean(isDefault) || user.addresses.length === 0,
+    });
+
+    await user.save();
+    res.status(201).json(user.addresses);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const deleteAddress = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    user.addresses = user.addresses.filter(a => a._id.toString() !== req.params.addressId);
+    if (user.addresses.length > 0 && !user.addresses.some(a => a.isDefault)) {
+      user.addresses[0].isDefault = true;
+    }
+    await user.save();
+    res.json(user.addresses);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const setDefaultAddress = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    user.addresses.forEach(a => {
+      a.isDefault = a._id.toString() === req.params.addressId;
+    });
+    await user.save();
+    res.json(user.addresses);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = {
+  registerUser,
+  loginUser,
+  getUserProfile,
+  redeemPoints,
+  applyVoucher,
+  markVoucherUsed,
+  getAllUsers,
+  deleteUser,
+  updateUserProfile,
+  toggleFavorite,
+  getFavorites,
+  addAddress,
+  deleteAddress,
+  setDefaultAddress,
+};
 
