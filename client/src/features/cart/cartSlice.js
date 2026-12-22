@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const buildCartKey = (item) => {
   const portion = item.portion || 'Regular';
-  const spiceLevel = item.spiceLevel || 'Medium';
+  const spiceLevel = item.spiceLevel || '';
   const addOnsKey = (item.addOns || [])
     .map((a) => a.name)
     .sort()
@@ -30,7 +30,7 @@ const cartSlice = createSlice({
       const item = {
         ...payload,
         portion: payload.portion || 'Regular',
-        spiceLevel: payload.spiceLevel || 'Medium',
+        spiceLevel: payload.spiceLevel || '',
         addOns: payload.addOns || [],
         cartKey,
       };

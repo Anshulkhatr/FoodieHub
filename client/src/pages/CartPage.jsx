@@ -171,7 +171,7 @@ const CartPage = () => {
           quantity: i.quantity,
           price: i.price,
           portion: i.portion || 'Regular',
-          spiceLevel: i.spiceLevel || 'Medium',
+          spiceLevel: i.spiceLevel || '',
           addOns: i.addOns || [],
         })),
         subtotal,

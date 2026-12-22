@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import axiosInstance from '../utils/axiosInstance';
 import { addItem } from '../features/cart/cartSlice';
 import { setFavorites } from '../features/auth/authSlice';
+import { getDishCustomizations } from '../utils/dishCustomizations';
 import Spinner from '../components/Spinner';
 import {
   ArrowLeft, ShoppingCart, Star, Tag, CheckCircle,
@@ -11,20 +12,6 @@ import {
   Star as LucideStar, Heart, Trash2, MessageSquare, SlidersHorizontal
 } from 'lucide-react';
 import InfiniteSlider from '../components/InfiniteSlider';
-
-const DEFAULT_PORTIONS = [
-  { name: 'Regular', priceDelta: 0 },
-  { name: 'Large', priceDelta: 60 },
-];
-
-const SPICE_LEVELS = ['Mild', 'Medium', 'Spicy', 'Extra Spicy'];
-
-const DEFAULT_ADDONS = [
-  { name: 'Extra Cheese', price: 40 },
-  { name: 'Mint Chutney', price: 20 },
-  { name: 'Garlic Dip', price: 30 },
-  { name: 'Crispy Salad', price: 35 },
-];
 
 const Badge = ({ children, color = 'default' }) => {
   const colors = {
@@ -92,10 +79,9 @@ const MenuItemDetailPage = () => {
     axiosInstance.get(`/menu/${id}`)
       .then((r) => {
         setData(r.data);
-        const itemPortions = r.data.item?.customizations?.portions;
-        if (itemPortions && itemPortions.length > 0) {
-          setPortion(itemPortions[0].name);
-        }
+        const config = getDishCustomizations(r.data.item);
+        setPortion(config.portions[0]?.name || 'Regular');
+        setSpiceLevel(config.defaultPreference || '');
       })
       .catch(() => setData(null))
       .finally(() => setLoading(false));
@@ -197,8 +183,9 @@ const MenuItemDetailPage = () => {
   }
 
   const { item, related } = data;
-  const portions = item.customizations?.portions?.length ? item.customizations.portions : DEFAULT_PORTIONS;
-  const addOns = item.customizations?.addOns?.length ? item.customizations.addOns : DEFAULT_ADDONS;
+  const customConfig = getDishCustomizations(item);
+  const portions = customConfig.portions;
+  const addOns = customConfig.addOns;
 
   const selectedPortionObj = portions.find((p) => p.name === portion) || portions[0];
   const addOnsTotal = selectedAddOns.reduce((sum, a) => sum + Number(a.price || 0), 0);
@@ -213,7 +200,7 @@ const MenuItemDetailPage = () => {
       quantity: qty,
       image: item.image,
       portion,
-      spiceLevel,
+      spiceLevel: customConfig.preferences.length > 0 ? spiceLevel : '',
       addOns: selectedAddOns,
     }));
     setAdded(true);
@@ -345,26 +332,30 @@ const MenuItemDetailPage = () => {
               </div>
             </div>
 
-            {/* Spice Level */}
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-text-muted mb-2">Spice Level</p>
-              <div className="flex flex-wrap gap-2">
-                {SPICE_LEVELS.map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => setSpiceLevel(lvl)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                      spiceLevel === lvl
-                        ? 'bg-amber-500 text-white border-amber-500 shadow-md'
-                        : 'bg-background text-text-muted border-border hover:border-amber-400'
-                    }`}
-                  >
-                    {lvl === 'Spicy' || lvl === 'Extra Spicy' ? '🌶️ ' : ''}{lvl}
-                  </button>
-                ))}
+            {/* Dish-specific Preference (Spice Level / Sweetness Level / Ice) */}
+            {customConfig.preferences.length > 0 && (
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-text-muted mb-2">
+                  {customConfig.preferenceLabel}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {customConfig.preferences.map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setSpiceLevel(lvl)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        spiceLevel === lvl
+                          ? 'bg-amber-500 text-white border-amber-500 shadow-md'
+                          : 'bg-background text-text-muted border-border hover:border-amber-400'
+                      }`}
+                    >
+                      {customConfig.isSpice && (lvl === 'Spicy' || lvl === 'Extra Spicy') ? '🌶️ ' : ''}{lvl}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Add-ons */}
             <div>

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { addItem } from '../cart/cartSlice';
 import { setFavorites } from '../auth/authSlice';
 import axiosInstance from '../../utils/axiosInstance';
+import { getDishCustomizations } from '../../utils/dishCustomizations';
 import Button from '../../components/Button';
 import { Plus, ExternalLink, Heart, Star } from 'lucide-react';
 
@@ -20,6 +21,7 @@ const MenuItemCard = ({ item }) => {
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
+    const config = getDishCustomizations(item);
     dispatch(addItem({
       menuItem: item._id,
       name: item.name,
@@ -27,8 +29,8 @@ const MenuItemCard = ({ item }) => {
       category: item.category,
       quantity: 1,
       image: item.image,
-      portion: 'Regular',
-      spiceLevel: 'Medium',
+      portion: config.portions[0]?.name || 'Regular',
+      spiceLevel: config.defaultPreference || '',
       addOns: [],
     }));
   };

@@ -8,7 +8,7 @@ const orderSchema = new mongoose.Schema({
       quantity: { type: Number, required: true },
       price: { type: Number, required: true },
       portion: { type: String, default: 'Regular' },
-      spiceLevel: { type: String, default: 'Medium' },
+      spiceLevel: { type: String, default: '' },
       addOns: [{
         name: { type: String },
         price: { type: Number, default: 0 },
